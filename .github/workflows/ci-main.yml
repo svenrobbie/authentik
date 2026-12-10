@@ -701,6 +701,7 @@ jobs:
       matrix:
         include:
           - name: server
+            tag-suffix: ""
           - name: server
             tag-suffix: -distroless
           - name: proxy
@@ -728,9 +729,22 @@ jobs:
           regctl image import "ghcr.io/${{ github.repository_owner }}/dev-${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-full }}${{ matrix.tag-suffix }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
           regctl image import "ghcr.io/${{ github.repository_owner }}/dev-${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-branch }}${{ matrix.tag-suffix }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
           regctl image import "ghcr.io/${{ github.repository_owner }}/dev-${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-flux }}${{ matrix.tag-suffix }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
+          # Publish the stock server image under a friendly package name for
+          # docker-compose. `latest` only moves on main so branches/PRs can't
+          # hijack it, and the pinned gh-<sha> tag makes rollbacks trivial.
+          if [ "${{ matrix.name }}" = "server" ] && [ -z "${{ matrix.tag-suffix }}" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            regctl image import "ghcr.io/${{ github.repository_owner }}/authentik:latest" "container/server.oci.tar"
+            regctl image import "ghcr.io/${{ github.repository_owner }}/authentik:${{ needs.build-compute-tags.outputs.tag-full }}" "container/server.oci.tar"
+          fi
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-name: "ghcr.io/${{ github.repository_owner }}/dev-${{ matrix.name }}"
+          subject-digest: "${{ steps.publish.outputs.digest }}"
+          push-to-registry: true
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        if: "${{ matrix.name == 'server' && matrix.tag-suffix == '' && github.ref == 'refs/heads/main' }}"
+        with:
+          subject-name: "ghcr.io/${{ github.repository_owner }}/authentik"
           subject-digest: "${{ steps.publish.outputs.digest }}"
           push-to-registry: true
   pr-comment:
