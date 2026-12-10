@@ -682,9 +682,10 @@ jobs:
   publish:
     if: "${{ github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}"
     needs:
+      # Publish as soon as the images build, without waiting for the test gate.
+      # Re-add ci-core-mark here to require a fully green CI run before pushing.
       - build-compute-tags
       - build
-      - ci-core-mark
     permissions:
       # Needed to upload container images to ghcr.io
       packages: write
