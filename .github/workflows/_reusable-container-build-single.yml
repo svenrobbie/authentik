@@ -87,9 +87,9 @@ jobs:
           # outputs
           push: false
           cache-from: |
-            type=registry,ref=ghcr.io/goauthentik/dev-${{ inputs.image-name }}:buildcache-${{ inputs.image-arch }}${{ inputs.image-tag-suffix }}-main
-            type=registry,ref=ghcr.io/goauthentik/dev-${{ inputs.image-name }}:buildcache-${{ inputs.image-arch }}${{ inputs.image-tag-suffix }}${{ inputs.cache-suffix }}
-          cache-to: "${{ inputs.should-cache && format('type=registry,ref=ghcr.io/goauthentik/dev-{0}:buildcache-{1}{2}{3},mode=max', inputs.image-name, inputs.image-arch, inputs.image-tag-suffix, inputs.cache-suffix) || '' }}"
+            type=registry,ref=ghcr.io/${{ github.repository_owner }}/dev-${{ inputs.image-name }}:buildcache-${{ inputs.image-arch }}${{ inputs.image-tag-suffix }}-main
+            type=registry,ref=ghcr.io/${{ github.repository_owner }}/dev-${{ inputs.image-name }}:buildcache-${{ inputs.image-arch }}${{ inputs.image-tag-suffix }}${{ inputs.cache-suffix }}
+          cache-to: "${{ inputs.should-cache && format('type=registry,ref=ghcr.io/{0}/dev-{1}:buildcache-{2}{3}{4},mode=max', github.repository_owner, inputs.image-name, inputs.image-arch, inputs.image-tag-suffix, inputs.cache-suffix) || '' }}"
           attests: |
             type=provenance,mode=max
           outputs: |

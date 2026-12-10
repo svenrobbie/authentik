@@ -41,8 +41,8 @@ jobs:
           BRANCH: "${{ github.ref_name }}"
           EXPECTED_BRANCH: "version-${{ steps.check.outputs.version-family }}"
         run: |
-          if [ "${BRANCH}" != "${EXPECTED_BRANCH}" ]; then
-            echo "::error::This workflow must be run on ${EXPECTED_BRANCH}, but was run on ${BRANCH}."
+          if [ "${BRANCH}" != "${EXPECTED_BRANCH}" ] && [ "${BRANCH}" != "main" ]; then
+            echo "::error::This workflow must be run on ${EXPECTED_BRANCH} or main, but was run on ${BRANCH}."
             exit 1
           fi
       - id: changelog-url
@@ -64,24 +64,16 @@ jobs:
     needs:
       - check-inputs
     runs-on: ubuntu-26.04
+    permissions:
+      # Needed to push the version bump commit
+      contents: write
     outputs:
       release-commit: "${{ steps.commit.outputs.release-commit }}"
     steps:
-      - id: app-token
-        name: Generate app token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v2
-        with:
-          client-id: ${{ secrets.GH_APP_ID }}
-          private-key: ${{ secrets.GH_APP_PRIV_KEY }}
-      - id: get-user-id
-        name: Get GitHub app user ID
-        run: echo "user-id=$(gh api "/users/${{ steps.app-token.outputs.app-slug }}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: "${{ steps.app-token.outputs.token }}"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
         with:
-          ref: "version-${{ needs.check-inputs.outputs.version-family }}"
-          token: "${{ steps.app-token.outputs.token }}"
+          ref: "${{ github.ref_name }}"
+          token: "${{ secrets.GITHUB_TOKEN }}"
       - name: Setup authentik env
         uses: ./.github/actions/setup
         with:
@@ -95,9 +87,8 @@ jobs:
       - id: commit
         name: Commit and push
         run: |
-          # ID from https://api.github.com/users/authentik-automation[bot]
-          git config --global user.name '${{ steps.app-token.outputs.app-slug }}[bot]'
-          git config --global user.email '${{ steps.get-user-id.outputs.user-id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com'
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git pull
           git commit -a -m "release: ${{ needs.check-inputs.outputs.version }}" --allow-empty
           git push
@@ -268,30 +259,20 @@ jobs:
       - test
     runs-on: ubuntu-26.04
     permissions:
+      # Needed to push the release tag
+      contents: write
       id-token: write
       attestations: write
       artifact-metadata: write
     steps:
-      - id: app-token
-        name: Generate app token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v2
-        with:
-          client-id: ${{ secrets.GH_APP_ID }}
-          private-key: ${{ secrets.GH_APP_PRIV_KEY }}
-      - id: get-user-id
-        name: Get GitHub app user ID
-        run: echo "user-id=$(gh api "/users/${{ steps.app-token.outputs.app-slug }}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: "${{ steps.app-token.outputs.token }}"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
         with:
           ref: "${{ needs.bump-version.outputs.release-commit }}"
-          token: "${{ steps.app-token.outputs.token }}"
+          token: "${{ secrets.GITHUB_TOKEN }}"
       - name: Create tag
         run: |
-          # ID from https://api.github.com/users/authentik-automation[bot]
-          git config --global user.name '${{ steps.app-token.outputs.app-slug }}[bot]'
-          git config --global user.email '${{ steps.get-user-id.outputs.user-id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com'
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git tag "version/${{ needs.check-inputs.outputs.version }}" "${{ needs.bump-version.outputs.release-commit }}" -m "version/${{ needs.check-inputs.outputs.version }}"
           git push --tags
       - name: Create metadata file
@@ -321,7 +302,7 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          token: "${{ steps.app-token.outputs.token }}"
+          token: "${{ secrets.GITHUB_TOKEN }}"
           tag_name: "version/${{ needs.check-inputs.outputs.version }}"
           name: Release ${{ needs.check-inputs.outputs.version }}
           draft: true

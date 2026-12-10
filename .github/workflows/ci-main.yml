@@ -724,12 +724,12 @@ jobs:
         run: |
           regctl image import "ocidir://${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-full }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
           echo "digest=$(regctl image digest "ocidir://${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-full }}")" >> "$GITHUB_OUTPUT"
-          regctl image import "ghcr.io/goauthentik/dev-${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-full }}${{ matrix.tag-suffix }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
-          regctl image import "ghcr.io/goauthentik/dev-${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-branch }}${{ matrix.tag-suffix }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
-          regctl image import "ghcr.io/goauthentik/dev-${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-flux }}${{ matrix.tag-suffix }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
+          regctl image import "ghcr.io/${{ github.repository_owner }}/dev-${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-full }}${{ matrix.tag-suffix }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
+          regctl image import "ghcr.io/${{ github.repository_owner }}/dev-${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-branch }}${{ matrix.tag-suffix }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
+          regctl image import "ghcr.io/${{ github.repository_owner }}/dev-${{ matrix.name }}:${{ needs.build-compute-tags.outputs.tag-flux }}${{ matrix.tag-suffix }}" "container/${{ matrix.name }}${{ matrix.tag-suffix }}.oci.tar"
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
-          subject-name: "ghcr.io/goauthentik/dev-${{ matrix.name }}"
+          subject-name: "ghcr.io/${{ github.repository_owner }}/dev-${{ matrix.name }}"
           subject-digest: "${{ steps.publish.outputs.digest }}"
           push-to-registry: true
   pr-comment:
@@ -757,10 +757,10 @@ jobs:
               Add the following block to your `.env` file:
 
               ```shell
-              AUTHENTIK_IMAGE=ghcr.io/goauthentik/dev-server
+              AUTHENTIK_IMAGE=ghcr.io/${{ github.repository_owner }}/dev-server
               AUTHENTIK_TAG=${{ needs.build-compute-tags.outputs.tag-full }}
               # Distroless image: AUTHENTIK_TAG=${{ needs.build-compute-tags.outputs.tag-full }}-distroless
-              AUTHENTIK_OUTPOSTS__CONTAINER_IMAGE_BASE=ghcr.io/goauthentik/dev-%(type)s:gh-%(build_hash)s
+              AUTHENTIK_OUTPOSTS__CONTAINER_IMAGE_BASE=ghcr.io/${{ github.repository_owner }}/dev-%(type)s:gh-%(build_hash)s
               ```
 
               Afterwards, run the upgrade commands from the latest release notes.
@@ -773,10 +773,10 @@ jobs:
               ```yaml
               authentik:
                   outposts:
-                      container_image_base: ghcr.io/goauthentik/dev-%(type)s:gh-%(build_hash)s
+                      container_image_base: ghcr.io/${{ github.repository_owner }}/dev-%(type)s:gh-%(build_hash)s
               global:
                   image:
-                      repository: ghcr.io/goauthentik/dev-server
+                      repository: ghcr.io/${{ github.repository_owner }}/dev-server
                       tag: ${{ needs.build-compute-tags.outputs.tag-full }}
                       # Distroless image: tag: ${{ needs.build-compute-tags.outputs.tag-full }}-distroless
               ```
