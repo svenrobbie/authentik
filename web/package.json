@@ -150,7 +150,7 @@
             ]
         },
         "tsc": {
-            "command": "tsgo -p .",
+            "command": "tsc -p .",
             "dependencies": [
                 "build-locales"
             ]
@@ -166,7 +166,7 @@
         "@codemirror/theme-one-dark": "^6.1.3",
         "@floating-ui/dom": "^1.8.0",
         "@floating-ui/utils": "^0.2.12",
-        "@formatjs/intl-listformat": "^9.1.2",
+        "@formatjs/intl-listformat": "^9.1.3",
         "@fortawesome/fontawesome-free": "^7.3.1",
         "@goauthentik/api": "link:packages/client-ts",
         "@goauthentik/brand-assets": "^2.0.0",
@@ -189,7 +189,7 @@
         "@patternfly/pfe-core": "^6.0.0",
         "@playwright/test": "catalog:",
         "@protomaps/basemaps": "^5.7.2",
-        "@sentry/browser": "^11.22.0",
+        "@sentry/browser": "^11.23.0",
         "@storybook/addon-docs": "^10.6.10",
         "@storybook/addon-links": "^10.6.10",
         "@storybook/web-components": "^10.6.10",
@@ -200,7 +200,6 @@
         "@types/node": "catalog:",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
-        "@typescript/native-preview": "7.0.0-dev.20260707.2",
         "@vitest/browser": "catalog:",
         "@vitest/browser-playwright": "catalog:",
         "@webcomponents/webcomponentsjs": "^2.8.1",
@@ -232,7 +231,7 @@
         "lit-analyzer": "^2.0.3",
         "lit-element": "^4.2.2",
         "lit-html": "^3.3.3",
-        "maplibre-gl": "^6.19.0",
+        "maplibre-gl": "^6.20.0",
         "md-front-matter": "^1.0.4",
         "mermaid": "^12.4.1",
         "node-domexception": "workspace:*",
